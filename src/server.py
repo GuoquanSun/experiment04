@@ -12,7 +12,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status);self.send_header('Content-Type',content);self.end_headers();self.wfile.write(raw)
     def do_GET(self):
         if self.path=='/':self.send(200,Path('web/index.html').read_bytes(),'text/html; charset=utf-8')
-        elif self.path=='/api/state':self.send(200,self.exchange.snapshot())
+        elif self.path=='/api/state':
+            try:self.send(200,{'time_ms':self.exchange.now,**self.exchange.snapshot()})
+            except Exception as e:traceback.print_exc();self.send(500,{'error':str(e),'type':type(e).__name__})
         else:self.send(404,{'error':'地址不存在'})
     def do_POST(self):
         if self.path!='/api/event':self.send(404,{'error':'地址不存在'});return
@@ -20,7 +22,10 @@ class Handler(BaseHTTPRequestHandler):
             data=json.loads(self.rfile.read(int(self.headers.get('Content-Length','0'))));s=self.exchange
             if data['kind']=='RESET':Handler.exchange=Project()
             elif data['kind']=='ADVANCE':s.run(s.now+int(data['ms']))
-            else:s.enqueue(s.now,data['kind'],data.get('user'),data.get('value'),data.get('call_id'));s.run(s.now)
+            else:
+                # 外线事件按呼叫编号关联，不能受界面当前所选分机影响。
+                user=data.get('user') if data['kind'] in ['OFFHOOK','ONHOOK','DIGIT'] else None
+                s.enqueue(s.now,data['kind'],user,data.get('value'),data.get('call_id'));s.run(s.now)
             self.send(200,{'time_ms':self.exchange.now,**self.exchange.snapshot()})
         except (ValueError,KeyError) as e:self.send(400,{'error':str(e)})
         except Exception as e:traceback.print_exc();self.send(500,{'error':str(e),'type':type(e).__name__})

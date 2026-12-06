@@ -2,7 +2,9 @@
 
 使用规范化Vibe Coding完成8分机、2中继的教学交换机。将实验二的T/S交换、实验三的呼叫控制扩展为能够交互操作、运行并发场景、输出话单与统计的完整项目。建议课堂120分钟启动，课后6—8小时完成。实验70分，报告30分。
 
-[全班成绩表](../../issues/1)也显示在教师仓库Actions评分运行的Summary中。姓名、完整学号及分项成绩公开显示。
+[全班成绩表](https://github.com/jwentong/experiment04/issues/1)也显示在教师仓库Actions评分运行的Summary中。姓名、完整学号及分项成绩公开显示。
+
+教学材料：[Word实验PRD](materials/实验四_PRD_小型数字程控交换机综合项目.docx)、[教师讲解PPT](materials/实验四_小型数字程控交换机综合项目_教师讲授版.pptx)、[Word报告模板](materials/实验四_学生实验报告模板.docx)。
 
 ## 1 实验目标与边界
 

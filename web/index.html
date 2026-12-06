@@ -10,5 +10,5 @@ function table(rows,cols,target){let t=document.createElement('table'),h=t.inser
 function render(s){el('stats').textContent=`时间 ${s.time_ms??0} ms；呼叫 ${s.stats.attempts}；应答 ${s.stats.answered}；活动 ${s.stats.active}；中继 ${s.stats.trunks_used}/2`;el('users').textContent=Object.entries(s.hooks).map(([u,h])=>`${u}：${s.waiting.includes(u)?'等待挂机':h?'摘机':'挂机'}`).join('　');el('owners').textContent='资源归属：'+JSON.stringify(s.owners);table(s.calls,['call_id','caller','digits','state','trunk','reason'],'calls');table(s.records,['call_id','caller','callee','answer_ms','end_ms','duration_ms','reason'],'records')}
 async function send(kind,extra={}){el('error').textContent='';try{let r=await fetch('/api/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,user:el('user').value,...extra})}),s=await r.json();if(!r.ok)throw Error(s.error);render(s);return true}catch(e){el('error').textContent=e.message;return false}}
 async function dial(){for(let value of el('digits').value){if(!await send('DIGIT',{value}))break}}
-fetch('/api/state').then(r=>r.json()).then(render).catch(e=>el('error').textContent=e.message);
+fetch('/api/state').then(async r=>{let s=await r.json();if(!r.ok)throw Error(s.error);render(s)}).catch(e=>el('error').textContent=e.message);
 </script></html>
